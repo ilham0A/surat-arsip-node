@@ -12,65 +12,93 @@ Panduan ini untuk Windows + XAMPP.
 
 ---
 
-## A. Pemasangan pertama kali
+## A. Instalasi di laptop baru (belum ada Node.js dan Angular)
 
-Butuh internet, karena npm akan mengunduh pustaka. Setelah terpasang, aplikasi bisa dipakai tanpa internet.
+Ikuti dari atas ke bawah. Yang dibutuhkan:
 
-### Langkah 1 – Pasang Node.js
+| Program | Kegunaan | Cara mendapatkan |
+|---|---|---|
+| XAMPP | Menjalankan database MySQL/MariaDB dan phpMyAdmin | Dipasang di Langkah 1 |
+| Node.js + npm | Menjalankan backend dan mengunduh pustaka | Dipasang di Langkah 2 (npm sudah termasuk) |
+| Angular | Membangun tampilan | **Tidak dipasang manual.** Ikut terunduh di Langkah 6 |
+| Git | Mengambil proyek dari GitHub | Opsional, bisa diganti Download ZIP |
+
+Laptop harus tersambung internet selama instalasi. Setelah selesai, aplikasi bisa dipakai tanpa internet.
+
+Semua perintah dijalankan di **Command Prompt**: tekan tombol `Windows`, ketik `cmd`, tekan Enter.
+
+> Jangan pakai PowerShell. PowerShell sering menolak `npm` dengan pesan "running scripts is disabled on this system".
+
+### Langkah 1 – Pasang XAMPP
+
+Lewati langkah ini kalau XAMPP sudah ada.
+
+1. Buka <https://www.apachefriends.org>, unduh XAMPP untuk Windows.
+2. Jalankan installer. Komponen yang harus tercentang: **Apache**, **MySQL**, **PHP**, dan **phpMyAdmin**. PHP dan Apache di sini hanya untuk membuka phpMyAdmin.
+3. Buka **XAMPP Control Panel**, klik **Start** pada **Apache** dan **MySQL**. Keduanya harus berwarna hijau.
+
+### Langkah 2 – Pasang Node.js
 
 1. Buka <https://nodejs.org>, unduh versi **LTS** (Windows Installer, `.msi`).
 2. Jalankan installer, klik **Next** sampai selesai. Biarkan semua pilihan bawaan. Kotak "Automatically install the necessary tools" **tidak perlu** dicentang.
-3. Buka **Command Prompt**: tekan tombol `Windows`, ketik `cmd`, tekan Enter. Lalu ketik:
+3. **Tutup semua jendela Command Prompt, lalu buka yang baru.** Kalau tidak, Node.js belum dikenali.
+4. Periksa hasilnya:
 
    ```
    node -v
    npm -v
    ```
 
-   Keduanya harus menampilkan nomor versi. Versi Node.js yang didukung: **26 ke atas**, **24.15 ke atas**, atau **22.22.3 ke atas**. Kalau versi Anda lebih lama, pasang ulang dari langkah 1.
+   Keduanya harus menampilkan nomor versi. Versi Node.js yang didukung: **26 ke atas**, **24.15 ke atas** (seri 24), atau **22.22.3 ke atas** (seri 22).
 
-> Pakai **Command Prompt (cmd)**, bukan PowerShell. PowerShell sering menolak `npm` dengan pesan "running scripts is disabled on this system".
+Cara lain tanpa membuka browser, lewat Command Prompt di Windows 10/11:
 
-Angular CLI tidak perlu dipasang terpisah. Sudah ikut terpasang di Langkah 5.
+```
+winget install -e --id OpenJS.NodeJS.LTS
+```
 
-### Langkah 2 – Ambil proyek
+### Langkah 3 – Ambil proyek
 
-Unduh lewat tombol **Code > Download ZIP** di GitHub lalu ekstrak, atau pakai Git:
+Pilih salah satu cara. Hasil akhirnya harus berupa folder `C:\surat-arsip-node`.
+
+**Cara 1, Download ZIP (tanpa Git):**
+
+1. Buka <https://github.com/ilham0A/surat-arsip-node>, klik **Code > Download ZIP**.
+2. Ekstrak ZIP. Folder hasilnya bernama `surat-arsip-node-main`.
+3. Pindahkan folder itu ke `C:\`, lalu ganti namanya menjadi `surat-arsip-node`.
+
+**Cara 2, Git:**
 
 ```
 git clone https://github.com/ilham0A/surat-arsip-node C:\surat-arsip-node
 ```
 
-Kalau foldernya berbeda, sesuaikan alamat pada semua perintah `cd` di panduan ini. Alamat yang mengandung spasi harus diapit tanda kutip. Isi foldernya:
+Periksa isinya:
 
 ```
-C:\surat-arsip-node
-├── backend
-├── database
-├── frontend
-└── README.md
+dir C:\surat-arsip-node
 ```
 
-Proyek ini **tidak perlu** ditaruh di `htdocs`, karena tidak memakai Apache maupun PHP.
+Harus langsung terlihat `backend`, `database`, `frontend`, dan `README.md`. Kalau yang terlihat malah satu folder lagi, pindahkan isinya naik satu tingkat.
 
-### Langkah 3 – Siapkan database
+Proyek ini **tidak perlu** ditaruh di `htdocs`, karena tidak memakai Apache maupun PHP. Kalau Anda memakai folder lain, sesuaikan alamat pada semua perintah `cd` di panduan ini, dan apit dengan tanda kutip bila mengandung spasi.
 
-1. Buka **XAMPP Control Panel**, klik **Start** pada **MySQL**. Klik **Start** pada **Apache** juga bila ingin membuka phpMyAdmin.
-2. Buka <http://localhost/phpmyadmin>.
+### Langkah 4 – Siapkan database
 
-**Kalau database `agenda_perumdam` sudah ada di komputer ini:** selesai, langsung ke Langkah 4. Jangan impor lagi. Data Anda langsung terpakai.
+1. Pastikan Apache dan MySQL di XAMPP sudah **Start**, lalu buka <http://localhost/phpmyadmin>.
+2. Klik **New / Baru** di sisi kiri.
+3. Isi nama `agenda_perumdam`, pilih `utf8mb4_general_ci`, klik **Create / Buat**.
+4. Klik database `agenda_perumdam`, buka tab **Import / Impor**.
+5. Pilih file SQL sesuai kebutuhan, lalu klik **Import / Go** di bagian bawah:
+   - **Mulai dari data kosong:** `C:\surat-arsip-node\database\agenda_perumdam.sql`. File ini hanya berisi struktur tabel, tanpa data surat.
+   - **Membawa data dari laptop lama:** file hasil ekspor dari laptop lama (lihat di bawah). Tidak perlu mengimpor file yang kosong juga.
+6. Pastikan muncul dua tabel: `agenda_counter` dan `surat_masuk`.
 
-**Kalau belum ada (komputer baru):**
+Kalau database `agenda_perumdam` sudah ada di laptop ini, lewati langkah ini. Jangan diimpor lagi.
 
-1. Klik **New / Baru** di sisi kiri.
-2. Isi nama `agenda_perumdam`, pilih `utf8mb4_general_ci`, klik **Create / Buat**.
-3. Klik database `agenda_perumdam`, buka tab **Import / Impor**.
-4. Pilih file `C:\surat-arsip-node\database\agenda_perumdam.sql`, klik **Import / Go** di bagian bawah.
-5. Pastikan muncul dua tabel: `agenda_counter` dan `surat_masuk`. Keduanya masih kosong, karena file SQL di repositori ini hanya berisi struktur tabel tanpa data surat.
+**Mengekspor data dari laptop lama:** buka phpMyAdmin di laptop lama, klik database `agenda_perumdam`, buka tab **Export / Ekspor**, pilih **Quick** dan **SQL**, klik **Export**. Salin file `.sql` itu ke laptop baru, misalnya lewat flashdisk. Jangan diunggah ke GitHub karena berisi data surat.
 
-### Langkah 4 – Pasang backend
-
-Di Command Prompt:
+### Langkah 5 – Pasang backend
 
 ```
 cd /d C:\surat-arsip-node\backend
@@ -90,19 +118,32 @@ DB_PASS=
 
 Kalau password mengandung tanda `#`, apit dengan tanda kutip: `DB_PASS="abc#123"`.
 
-### Langkah 5 – Pasang dan build tampilan Angular
+### Langkah 6 – Pasang Angular dan build tampilan
 
 ```
 cd /d C:\surat-arsip-node\frontend
 npm install
+```
+
+Perintah ini mengunduh Angular 22 beserta Angular CLI ke dalam folder proyek, dan bisa memakan waktu beberapa menit. Tulisan `npm warn ...` boleh diabaikan. Yang perlu diperhatikan hanya `npm error`.
+
+Periksa bahwa Angular sudah terpasang:
+
+```
+npx ng version
+```
+
+Harus muncul `Angular CLI : 22...`. Setelah itu build tampilannya:
+
+```
 npm run build
 ```
 
-`npm install` di sini bisa memakan waktu beberapa menit. Build berhasil bila muncul `Application bundle generation complete`.
+Build berhasil bila muncul `Application bundle generation complete`.
 
-Tulisan `npm warn ...` (misalnya `deprecated` atau `install-scripts`) boleh diabaikan. Yang perlu diperhatikan hanya `npm error`.
+> **Perlu `npm install -g @angular/cli`?** Tidak. Proyek ini memakai Angular CLI di foldernya sendiri, jadi versinya selalu cocok. Pemasangan global hanya berguna kalau Anda ingin mengetik `ng` langsung tanpa `npx`. Kalau tetap ingin, samakan versinya: `npm install -g @angular/cli@22`.
 
-### Langkah 6 – Jalankan
+### Langkah 7 – Jalankan
 
 ```
 cd /d C:\surat-arsip-node\backend
@@ -117,6 +158,8 @@ Database "agenda_perumdam" terhubung.
 ```
 
 Buka <http://localhost:3000>. Jangan tutup jendela Command Prompt selama aplikasi dipakai. Untuk berhenti, tekan `Ctrl + C`.
+
+Instalasi cukup dilakukan sekali. Selanjutnya ikuti bagian B.
 
 ---
 
@@ -164,12 +207,13 @@ Setelah selesai mengubah tampilan, jalankan `npm run build` di folder `frontend`
 |---|---|
 | `'node'` atau `'npm' is not recognized` | Node.js belum terpasang, atau Command Prompt dibuka sebelum pemasangan. Tutup lalu buka lagi Command Prompt. |
 | `running scripts is disabled on this system` | Anda memakai PowerShell. Pindah ke Command Prompt (cmd). |
+| `'ng' is not recognized` | Pakai `npx ng ...` di dalam folder `frontend`, atau jalankan dulu `npm install` di folder itu. |
 | `The Angular CLI requires a minimum Node.js version` | Node.js terlalu lama. Pasang versi LTS terbaru. |
 | `MariaDB/MySQL tidak berjalan` | Klik Start pada MySQL di XAMPP. Kalau port-nya bukan 3306, sesuaikan `DB_PORT` di `backend\.env`. |
 | `DB_USER atau DB_PASS salah` | Perbaiki `backend\.env`, lalu jalankan ulang `npm start`. |
-| `Database belum dibuat` / `Tabel belum ada` | Ulangi Langkah 3. |
+| `Database belum dibuat` / `Tabel belum ada` | Ulangi Langkah 4. |
 | `Port 3000 sedang dipakai program lain` | Tutup Command Prompt lain yang masih menjalankan aplikasi, atau ganti `PORT` di `backend\.env`. Kalau PORT diganti, ubah juga `frontend\proxy.conf.json`. |
-| Browser menampilkan "tampilan belum di-build" | Jalankan Langkah 5, lalu jalankan ulang backend. |
+| Browser menampilkan "tampilan belum di-build" | Jalankan Langkah 6, lalu jalankan ulang backend. |
 | phpMyAdmin: `Table 'agenda_counter' already exists` | Database sudah ada, tidak perlu diimpor lagi. |
 
 ---
