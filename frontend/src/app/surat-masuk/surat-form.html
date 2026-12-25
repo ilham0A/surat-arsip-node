@@ -1,0 +1,109 @@
+<div class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]">
+  <div role="dialog" aria-modal="true" aria-labelledby="judulForm"
+    class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl max-h-[90vh] overflow-y-auto animate-modal">
+    <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-800 z-10">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-sky-50 dark:bg-sky-900/30 text-[#00a2ff] flex items-center justify-center">
+          <svg appIcon="file-plus" class="w-4 h-4"></svg>
+        </div>
+        <h2 id="judulForm" class="text-base font-bold text-slate-800 dark:text-white">
+          {{ surat() ? 'Edit Surat Masuk' : 'Tambah Surat Masuk' }}
+        </h2>
+      </div>
+      <button type="button" (click)="tutup()" aria-label="Tutup"
+        class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+        <svg appIcon="x" class="w-5 h-5"></svg>
+      </button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="simpan()" class="p-6 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="noagenda" class="label-kolom">No. Agenda <span class="text-slate-400 font-normal">(otomatis)</span></label>
+          <input type="text" id="noagenda" readonly [value]="surat()?.noagenda ?? ''"
+            placeholder="Dibuat otomatis saat disimpan" class="kolom-otomatis">
+        </div>
+        <div>
+          <label for="nosurat" class="label-kolom">No. Surat <span class="text-rose-500">*</span></label>
+          <input type="text" id="nosurat" formControlName="nosurat" maxlength="50"
+            placeholder="Contoh: 002.02.01/ND.051/2026" class="kolom">
+          @if (kosong('nosurat')) {
+            <p class="pesan-salah">No. surat wajib diisi.</p>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="pengirim" class="label-kolom">Pengirim <span class="text-rose-500">*</span></label>
+          <input type="text" id="pengirim" formControlName="pengirim" maxlength="100"
+            placeholder="Contoh: Kabag. Teknik" class="kolom">
+          @if (kosong('pengirim')) {
+            <p class="pesan-salah">Pengirim wajib diisi.</p>
+          }
+        </div>
+        <div>
+          <label for="sifat" class="label-kolom">Sifat Surat <span class="text-rose-500">*</span></label>
+          <select id="sifat" formControlName="sifat" class="kolom dark:bg-slate-700">
+            @for (sifat of pilihanSifat; track sifat) {
+              <option [value]="sifat">{{ sifat }}</option>
+            }
+          </select>
+          @if (kosong('sifat')) {
+            <p class="pesan-salah">Sifat surat wajib dipilih.</p>
+          }
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="tanggalsurat" class="label-kolom">Tanggal Surat <span class="text-rose-500">*</span></label>
+          <input type="date" id="tanggalsurat" formControlName="tanggalsurat" min="1900-01-01" max="2100-12-31" class="kolom">
+          @if (kosong('tanggalsurat')) {
+            <p class="pesan-salah">Tanggal surat wajib diisi.</p>
+          }
+        </div>
+        <div>
+          <label for="tanggalterima" class="label-kolom">Tanggal Terima <span class="text-rose-500">*</span></label>
+          <input type="date" id="tanggalterima" formControlName="tanggalterima" min="1900-01-01" max="2100-12-31" class="kolom">
+          @if (kosong('tanggalterima')) {
+            <p class="pesan-salah">Tanggal terima wajib diisi.</p>
+          } @else if (form.hasError('urutanTanggal')) {
+            <p class="pesan-salah">Tanggal terima tidak boleh lebih awal dari tanggal surat.</p>
+          }
+        </div>
+      </div>
+
+      <div>
+        <label for="hal" class="label-kolom">Perihal / Hal <span class="text-rose-500">*</span></label>
+        <textarea id="hal" formControlName="hal" rows="3" maxlength="250"
+          placeholder="Masukkan perihal surat masuk..." class="kolom resize-none"></textarea>
+        @if (kosong('hal')) {
+          <p class="pesan-salah">Perihal wajib diisi.</p>
+        }
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="bulan" class="label-kolom">Bulan <span class="text-slate-400 font-normal">(otomatis)</span></label>
+          <input type="text" id="bulan" readonly [value]="bulan()" placeholder="Contoh: November" class="kolom-otomatis">
+        </div>
+        <div>
+          <label for="tahun" class="label-kolom">Tahun <span class="text-slate-400 font-normal">(otomatis)</span></label>
+          <input type="text" id="tahun" readonly [value]="tahun()" placeholder="Contoh: 2026" class="kolom-otomatis">
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-slate-100 dark:border-slate-700 flex items-center justify-end gap-2.5">
+        <button type="button" (click)="tutup()" [disabled]="menyimpan()"
+          class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors">
+          Batal
+        </button>
+        <button type="submit" [disabled]="menyimpan()"
+          class="px-5 py-2 rounded-xl text-sm font-semibold bg-[#00a2ff] hover:bg-[#0284c7] text-white shadow-xs transition-colors disabled:opacity-60">
+          {{ menyimpan() ? 'Menyimpan...' : 'Simpan Data' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

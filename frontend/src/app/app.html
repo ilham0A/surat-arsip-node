@@ -1,0 +1,138 @@
+@if (menuTerbuka()) {
+  <div class="fixed inset-0 bg-black/40 z-30 lg:hidden" (click)="menuTerbuka.set(false)"></div>
+}
+
+<div class="flex min-h-screen">
+  <!-- MENU SAMPING -->
+  <aside
+    class="fixed lg:static inset-y-0 left-0 z-40 w-[260px] shrink-0 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col transition-all duration-300 lg:translate-x-0 shadow-xs lg:shadow-none"
+    [class.-translate-x-full]="!menuTerbuka()" [class.lg:w-[76px]]="menuCiut()">
+    <div class="h-[72px] flex items-center px-[18px] border-b border-slate-100 dark:border-slate-700 relative">
+      <div class="flex items-center gap-3 overflow-hidden whitespace-nowrap">
+        <div class="w-10 h-10 shrink-0 rounded-full flex items-center justify-center bg-linear-to-br from-blue-600 to-sky-400 p-0.5 shadow-xs">
+          <svg viewBox="0 0 100 100" class="w-full h-full rounded-full bg-white p-1" aria-hidden="true">
+            <circle cx="50" cy="50" r="46" fill="#0066cc" />
+            <path d="M50 18 C50 18 28 45 28 60 C28 72 38 82 50 82 C62 82 72 72 72 60 C72 45 50 18 50 18 Z" fill="#ffffff" />
+            <path d="M50 28 C50 28 36 48 36 59 C36 67 42 73 50 73 C58 73 64 67 64 59 C64 48 50 28 50 28 Z" fill="#38bdf8" />
+            <path d="M22 50 A28 28 0 0 1 78 50" fill="none" stroke="#facc15" stroke-width="5" stroke-linecap="round" />
+          </svg>
+        </div>
+        <span class="font-bold text-[15px] tracking-wide text-slate-800 dark:text-white" [class.lg:hidden]="menuCiut()">SURAT DAN ARSIP</span>
+      </div>
+
+      <button type="button" (click)="menuCiut.set(!menuCiut())" title="Tutup/Buka Menu"
+        class="hidden lg:flex items-center justify-center w-7 h-7 rounded-full bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 text-slate-400 hover:text-sky-500 shadow-xs absolute -right-3.5 top-1/2 -translate-y-1/2 z-50 transition-colors">
+        <svg appIcon="chevrons-left" class="w-4 h-4 transition-transform duration-300" [class.rotate-180]="menuCiut()"></svg>
+      </button>
+    </div>
+
+    <nav class="flex-1 py-6 px-3 space-y-1.5 overflow-y-auto overflow-x-hidden">
+      <button type="button" (click)="belumTersedia('Dashboard')" title="Dashboard"
+        class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+        <svg appIcon="home" class="w-5 h-5 shrink-0"></svg>
+        <span class="text-[14px] font-medium" [class.lg:hidden]="menuCiut()">Dashboard</span>
+      </button>
+
+      <div>
+        <button type="button" (click)="toggleSubmenu()" title="Surat" [attr.aria-expanded]="submenuSurat() && !menuCiut()"
+          class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors">
+          <span class="flex items-center gap-3">
+            <svg appIcon="mail" class="w-5 h-5 shrink-0"></svg>
+            <span class="text-[14px] font-medium" [class.lg:hidden]="menuCiut()">Surat</span>
+          </span>
+          <svg appIcon="chevron-down" class="w-4 h-4 text-slate-400 transition-transform duration-200"
+            [class.-rotate-90]="!submenuSurat()" [class.lg:hidden]="menuCiut()"></svg>
+        </button>
+
+        @if (submenuSurat()) {
+          <div class="mt-1 space-y-1 pl-2 pr-1" [class.lg:hidden]="menuCiut()">
+            <button type="button" aria-current="page" (click)="menuTerbuka.set(false)"
+              class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl bg-[#00a2ff] text-white shadow-xs shadow-sky-200 dark:shadow-none font-medium text-[14px]">
+              <span class="w-1.5 h-1.5 rounded-full bg-white"></span>
+              <span>Surat Masuk</span>
+            </button>
+            @for (halaman of ['Surat Keluar', 'Disposisi']; track halaman) {
+              <button type="button" (click)="belumTersedia(halaman)"
+                class="w-full flex items-center gap-3 px-4 py-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors text-[14px]">
+                <span class="w-1.5 h-1.5 rounded-full bg-slate-300 dark:bg-slate-600"></span>
+                <span>{{ halaman }}</span>
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <button type="button" (click)="belumTersedia('Arsip')" title="Arsip"
+        class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-slate-500 dark:text-slate-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 hover:text-slate-800 dark:hover:text-slate-200 transition-colors">
+        <span class="flex items-center gap-3">
+          <svg appIcon="archive" class="w-5 h-5 shrink-0"></svg>
+          <span class="text-[14px] font-medium" [class.lg:hidden]="menuCiut()">Arsip</span>
+        </span>
+        <svg appIcon="chevron-right" class="w-4 h-4 text-slate-400" [class.lg:hidden]="menuCiut()"></svg>
+      </button>
+    </nav>
+  </aside>
+
+  <div class="flex-1 flex flex-col min-w-0">
+    <!-- BILAH ATAS -->
+    <header class="h-[72px] bg-white dark:bg-slate-800 border-b border-slate-200/80 dark:border-slate-700 px-4 sm:px-6 flex items-center justify-between sticky top-0 z-20">
+      <button type="button" (click)="menuTerbuka.set(true)" aria-label="Buka menu"
+        class="lg:invisible p-2 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-700">
+        <svg appIcon="menu" class="w-6 h-6"></svg>
+      </button>
+
+      <div class="flex items-center gap-3 sm:gap-5">
+        <button type="button" (click)="suratMasuk.resetFilter()" title="Kembali / Reset Filter"
+          class="w-10 h-10 rounded-full bg-[#00a2ff] hover:bg-sky-600 text-white flex items-center justify-center shadow-xs transition-colors">
+          <svg appIcon="home" class="w-5 h-5 fill-current"></svg>
+        </button>
+
+        <div class="h-6 w-px bg-slate-200 dark:bg-slate-700"></div>
+
+        <button type="button" role="switch" [attr.aria-checked]="tema.gelap()" (click)="tema.toggle()"
+          title="Ubah Tema" aria-label="Mode gelap"
+          class="relative w-12 h-6 rounded-full bg-slate-200 dark:bg-slate-600 transition-colors p-0.5 flex items-center">
+          <span class="w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200 flex items-center justify-center dark:translate-x-6">
+            @if (tema.gelap()) {
+              <svg appIcon="moon" class="w-3.5 h-3.5 text-sky-400"></svg>
+            } @else {
+              <svg appIcon="sun" class="w-3.5 h-3.5 text-amber-500"></svg>
+            }
+          </span>
+        </button>
+
+        <div class="h-6 w-px bg-slate-200 dark:bg-slate-700 hidden sm:block"></div>
+
+        <button type="button" (click)="toast.show('Login sebagai Admin Perumdam', 'info')" title="Profil"
+          class="w-10 h-10 rounded-full overflow-hidden border-2 border-slate-100 dark:border-slate-700 bg-slate-100 flex items-center justify-center shrink-0">
+          <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
+            <rect width="100" height="100" fill="#e2e8f0" />
+            <circle cx="50" cy="38" r="18" fill="#f1c27d" />
+            <path d="M32 32 C32 16 68 16 68 32 C68 24 60 22 50 22 C40 22 32 24 32 32 Z" fill="#334155" />
+            <path d="M22 92 C22 68 36 60 50 60 C64 60 78 68 78 92 Z" fill="#0f766e" />
+            <path d="M42 60 L50 78 L58 60 Z" fill="#ffffff" />
+            <path d="M48 64 L52 64 L51 82 L49 82 Z" fill="#1e293b" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <main class="flex-1 p-4 sm:p-6 lg:p-7">
+      <app-surat-masuk-page />
+    </main>
+  </div>
+</div>
+
+<!-- NOTIFIKASI -->
+<div role="status"
+  class="fixed bottom-5 right-5 left-5 sm:left-auto z-[60] flex justify-end transition-all duration-300 pointer-events-none"
+  [class]="toast.tampil() ? '' : 'translate-y-20 opacity-0'">
+  <div class="bg-slate-800 dark:bg-slate-700 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5">
+    @if (toast.jenis() === 'info') {
+      <svg appIcon="info" class="w-4 h-4 shrink-0 text-sky-400"></svg>
+    } @else {
+      <svg appIcon="check-circle" class="w-4 h-4 shrink-0 text-emerald-400"></svg>
+    }
+    <span>{{ toast.pesan() }}</span>
+  </div>
+</div>

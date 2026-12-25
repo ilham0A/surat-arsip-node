@@ -1,0 +1,119 @@
+<div class="bg-white dark:bg-slate-800 rounded-2xl shadow-[0_2px_12px_rgba(0,0,0,0.03)] border border-slate-200/70 dark:border-slate-700 overflow-hidden">
+  <!-- Judul, filter tahun, tombol tambah -->
+  <div class="p-5 sm:px-7 sm:py-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 dark:border-slate-700/80">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-lg bg-sky-50 dark:bg-sky-900/30 text-[#00a2ff] flex items-center justify-center">
+        <svg appIcon="mail" class="w-5 h-5"></svg>
+      </div>
+      <h1 class="text-lg font-bold text-slate-800 dark:text-white">Surat Masuk</h1>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+      <div class="flex items-center gap-2.5">
+        <label for="filterTahun" class="text-sm font-semibold text-slate-600 dark:text-slate-300">Tahun :</label>
+        <div class="relative flex items-center">
+          <svg appIcon="calendar" class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none"></svg>
+          <select #tahun id="filterTahun" (change)="service.filterTahun.set(tahun.value)"
+            class="pl-9 pr-8 py-2 text-sm font-medium bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-700 dark:text-slate-200 focus:outline-hidden focus:border-[#00a2ff] focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-900/40 appearance-none cursor-pointer min-w-[110px]">
+            @for (t of service.pilihanTahun(); track t) {
+              <option [value]="t" [selected]="t === service.filterTahun()">{{ t }}</option>
+            }
+            <option value="" [selected]="service.filterTahun() === ''">Semua</option>
+          </select>
+          <svg appIcon="chevron-down" class="w-3.5 h-3.5 text-slate-400 absolute right-3 pointer-events-none"></svg>
+        </div>
+      </div>
+
+      <button type="button" (click)="suratForm.set(null)"
+        class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#00a2ff] hover:bg-[#0284c7] text-white text-sm font-semibold shadow-xs shadow-sky-200 dark:shadow-none transition-all active:scale-95">
+        <svg appIcon="plus" class="w-4 h-4 stroke-[2.5]"></svg>
+        <span>Surat Masuk</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Pencarian dan filter tanggal surat -->
+  <div class="p-5 sm:px-7 sm:py-5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+    <div class="relative flex-1 max-w-2xl">
+      <svg appIcon="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></svg>
+      <input #kata type="text" [value]="service.filterKata()" (input)="service.filterKata.set(kata.value)"
+        placeholder="Cari Berdasarkan Perihal" aria-label="Cari perihal, nomor surat, atau pengirim"
+        class="w-full pl-10 pr-4 py-2.5 text-sm bg-white dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-700 dark:text-slate-200 placeholder:text-slate-400 focus:outline-hidden focus:border-[#00a2ff] focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-900/30 transition-all">
+    </div>
+
+    <div class="flex items-center gap-3">
+      <label for="filterTanggal" class="text-sm font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">Tanggal Surat</label>
+      <input #tanggal type="date" id="filterTanggal" [value]="service.filterTanggal()"
+        (change)="service.filterTanggal.set(tanggal.value)"
+        class="px-3 py-2 text-sm bg-white dark:bg-slate-700/50 border border-slate-200 dark:border-slate-600 rounded-xl text-slate-600 dark:text-slate-200 focus:outline-hidden focus:border-[#00a2ff] focus:ring-2 focus:ring-sky-100 dark:focus:ring-sky-900/30 cursor-pointer">
+    </div>
+  </div>
+
+  <!-- Tabel -->
+  <div class="overflow-x-auto custom-scrollbar">
+    <table class="w-full text-left border-collapse min-w-[780px]">
+      <thead>
+        <tr class="bg-[#e3f2fd] dark:bg-slate-700/80 text-slate-800 dark:text-slate-100 text-[13.5px] font-bold">
+          <th class="py-3.5 px-6 whitespace-nowrap">No. Surat</th>
+          <th class="py-3.5 px-6 whitespace-nowrap">Tanggal Surat</th>
+          <th class="py-3.5 px-6 whitespace-nowrap">Pengirim</th>
+          <th class="py-3.5 px-6">Perihal</th>
+          <th class="py-3.5 px-6 text-center whitespace-nowrap w-[130px]">Aksi</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60 text-[13.5px] text-slate-700 dark:text-slate-200">
+        @for (surat of service.tersaring(); track surat.id; let pertama = $first) {
+          <tr class="transition-colors"
+            [class]="pertama
+              ? 'bg-[#e8e8e8]/70 dark:bg-slate-700/50 hover:bg-[#e0e0e0]/80 dark:hover:bg-slate-700/70'
+              : 'bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700/40'">
+            <td class="py-4 px-6 font-medium whitespace-nowrap">{{ surat.nosurat }}</td>
+            <td class="py-4 px-6 text-slate-600 dark:text-slate-300 whitespace-nowrap">{{ surat.tanggalsurat | tanggalId }}</td>
+            <td class="py-4 px-6 whitespace-nowrap">{{ surat.pengirim }}</td>
+            <td class="py-4 px-6" [title]="surat.hal ?? ''">{{ ringkas(surat.hal) }}</td>
+            <td class="py-4 px-6">
+              <div class="flex items-center justify-center gap-2">
+                <button type="button" (click)="suratForm.set(surat)" title="Edit Surat"
+                  class="w-9 h-9 rounded-lg bg-[#ffd000] hover:bg-[#eab308] text-white flex items-center justify-center shadow-xs transition-transform active:scale-95">
+                  <svg appIcon="square-pen" class="w-4 h-4"></svg>
+                </button>
+                <button type="button" (click)="suratHapus.set(surat)" title="Hapus Surat"
+                  class="w-9 h-9 rounded-lg bg-[#ff2a5f] hover:bg-[#e11d48] text-white flex items-center justify-center shadow-xs transition-transform active:scale-95">
+                  <svg appIcon="trash-2" class="w-4 h-4"></svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  @if (service.memuat()) {
+    <p class="py-14 text-center text-slate-400 text-sm">Memuat data...</p>
+  } @else if (service.tersaring().length === 0) {
+    <div class="py-14 text-center px-4">
+      <div class="w-16 h-16 mx-auto mb-3 rounded-full bg-slate-100 dark:bg-slate-700 flex items-center justify-center text-slate-400">
+        <svg appIcon="inbox" class="w-8 h-8"></svg>
+      </div>
+      @if (service.gagalMemuat(); as pesan) {
+        <p class="text-slate-600 dark:text-slate-300 font-medium">Data gagal dimuat</p>
+        <p class="text-slate-400 text-sm mt-1">{{ pesan }}</p>
+        <button type="button" (click)="service.muat()"
+          class="mt-4 px-4 py-2 rounded-xl text-sm font-semibold bg-[#00a2ff] hover:bg-[#0284c7] text-white transition-colors">
+          Coba lagi
+        </button>
+      } @else {
+        <p class="text-slate-600 dark:text-slate-300 font-medium">Tidak ada data surat masuk</p>
+        <p class="text-slate-400 text-sm mt-1">Coba ubah filter pencarian atau tambahkan surat baru.</p>
+      }
+    </div>
+  }
+</div>
+
+@if (suratForm() !== undefined) {
+  <app-surat-form [surat]="suratForm() ?? null" (selesai)="suratForm.set(undefined)" />
+}
+@if (suratHapus(); as surat) {
+  <app-hapus-dialog [surat]="surat" (selesai)="suratHapus.set(null)" />
+}
